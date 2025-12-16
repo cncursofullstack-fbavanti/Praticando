@@ -1,4 +1,3 @@
-// Declaring all app variables and constants to access the HTML items and logical
 const display = document.querySelector('#display');
 const b0 = document.querySelector('#b0');
 const b1 = document.querySelector('#b1');
@@ -18,136 +17,164 @@ const bDivision = document.querySelector('#bDivision');
 const bDot = document.querySelector('#bDot');
 const bResult = document.querySelector('#bResult');
 
-let result = 0;
-let a = 0;
-let b = 0;
-let text = "0";
-let operation = "";
-let startOperation = false;
-let dotClicked = false;
-let newNumber = false;
+let displayValue = '0';
+let firstOperand = null;
+let operator = null;
+let waitingForSecondOperand = false;
 
-// Generic function for all numbers clicking
-const clickNumber = (number) => {
-  if(newNumber){
-    text = "0";
-    newNumber = false;
-  }
-  show(concatenate(number));
+const show = () => {
+  display.innerHTML = displayValue;
 }
 
-const concatenate = (item) => {
-  if(!dotClicked && item === "."){
-    dotClicked = true;
-  } else if(dotClicked && item === ".") {
+const inputDigit = (digit) => {
+  if (waitingForSecondOperand) {
+    displayValue = String(digit);
+    waitingForSecondOperand = false;
+  } else {
+    displayValue = displayValue === '0' ? String(digit) : displayValue + digit;
+  }
+  show();
+}
+
+const inputDot = () => {
+  if (waitingForSecondOperand) {
+    displayValue = '0.';
+    waitingForSecondOperand = false;
+    show();
     return;
   }
 
-  if(text === "0"){
-    text = item;
-  } else {
-    text += item;
+  if (!displayValue.includes('.')) {
+    displayValue += '.';
+    show();
   }
 }
 
-const show = () => {
-  display.innerHTML = text;
+const calculate = (first, second, op) => {
+  switch (op) {
+    case 'sum': return first + second;
+    case 'subtraction': return first - second;
+    case 'multiplication': return first * second;
+    case 'division': return first / second;
+    default: return second;
+  }
 }
 
-const dealOperation = () => {
-  if(!startOperation){
-    a = parseInt(text);
-    startOperation = true;
-  } else {
-    startOperation = false;
-    b = parseInt(text);
-  }
-  
-  if(a && b && operation === "sum") {
-    result = a+b;
-    showParcial();
-  } else if(a && b && operation === "subtraction") {
-    result = a-b;
-    showParcial();
-  } else if(a && b && operation === "multiplication") {
-    result = a*b;
-    showParcial();
-  } else if(a && b && operation === "division") {
-    result = a/b;
-    showParcial();
+const handleOperator = (nextOperator) => {
+  const inputValue = parseFloat(displayValue);
+
+  // Se já existe operador e está esperando segundo número, só troca o operador
+  if (operator && waitingForSecondOperand) {
+    operator = nextOperator;
+    return;
   }
 
-  newNumber = true;
+  if (firstOperand === null) {
+    firstOperand = inputValue;
+  } else if (operator) {
+    const result = calculate(firstOperand, inputValue, operator);
+    displayValue = String(result);
+    firstOperand = result;
+  }
+
+  waitingForSecondOperand = true;
+  operator = nextOperator;
+  show();
 }
 
-const clickOperation = (op) => {
-  operation = op;
-  dealOperation();
-}
+const handleEquals = () => {
+  const inputValue = parseFloat(displayValue);
 
-const showParcial = () => {
-  text = parseFloat(result);
-  show()
-  operation = "";
-  a = result;
-  b = 0;
-  startOperation = true;
-}
-
-const showResult = () => {
-  dealOperation();
-  a = 0;
-  b = 0;
-  result = 0;
-  newNumber = true;
-  operation = "";
-}
-
-const clearResult = () => {
-  text = "0";
-  show(text);
-  dotClicked = false;
+  if (operator && firstOperand !== null) {
+    const result = calculate(firstOperand, inputValue, operator);
+    displayValue = String(result);
+    firstOperand = null;
+    operator = null;
+    waitingForSecondOperand = true;
+    show();
+  }
 }
 
 const clearAll = () => {
-  clearResult();
-  operation = "";
-  a = 0;
-  b = 0;
-  result = 0;
-  newNumber = true;
+  displayValue = '0';
+  firstOperand = null;
+  operator = null;
+  waitingForSecondOperand = false;
+  show();
 }
 
-const logging = () => {
-  console.log(a)
-  console.log(b)
-  console.log(result)
-  console.log(startOperation)
-}
+// Inicializa
+show();
 
-show(result);
+// Numbers
+b0.addEventListener('click', () => inputDigit('0'));
+b1.addEventListener('click', () => inputDigit('1'));
+b2.addEventListener('click', () => inputDigit('2'));
+b3.addEventListener('click', () => inputDigit('3'));
+b4.addEventListener('click', () => inputDigit('4'));
+b5.addEventListener('click', () => inputDigit('5'));
+b6.addEventListener('click', () => inputDigit('6'));
+b7.addEventListener('click', () => inputDigit('7'));
+b8.addEventListener('click', () => inputDigit('8'));
+b9.addEventListener('click', () => inputDigit('9'));
+bDot.addEventListener('click', inputDot);
 
-// numbers
-b0.addEventListener('click', () => { clickNumber('0'); });
-b1.addEventListener('click', () => { clickNumber('1'); });
-b2.addEventListener('click', () => { clickNumber('2'); });
-b3.addEventListener('click', () => { clickNumber('3'); });
-b4.addEventListener('click', () => { clickNumber('4'); });
-b5.addEventListener('click', () => { clickNumber('5'); });
-b6.addEventListener('click', () => { clickNumber('6'); });
-b7.addEventListener('click', () => { clickNumber('7'); });
-b8.addEventListener('click', () => { clickNumber('8'); });
-b9.addEventListener('click', () => { clickNumber('9'); });
-bDot.addEventListener('click', () => { clickNumber('.'); });
+// Clear
+bC.addEventListener('click', clearAll);
 
-// clear
-bC.addEventListener('click', () => { clearAll(); });
+// Operations
+bSum.addEventListener('click', () => handleOperator('sum'));
+bSubtraction.addEventListener('click', () => handleOperator('subtraction'));
+bMultiplication.addEventListener('click', () => handleOperator('multiplication'));
+bDivision.addEventListener('click', () => handleOperator('division'));
 
-// operations
-bSum.addEventListener('click', () => { clickOperation('sum'); });
-bSubtraction.addEventListener('click', () => { clickOperation('subtraction'); });
-bMultiplication.addEventListener('click', () => { clickOperation('multiplication'); });
-bDivision.addEventListener('click', () => { clickOperation('division'); });
+// Result
+bResult.addEventListener('click', handleEquals);
 
-// result
-bResult.addEventListener('click', () => { showResult(); });
+// Mapeamento do teclado
+document.addEventListener('keydown', (e) => {
+  // Números
+  if (e.key >= '0' && e.key <= '9') {
+    inputDigit(e.key);
+  }
+  
+  // Ponto/vírgula
+  if (e.key === '.' || e.key === ',') {
+    inputDot();
+  }
+  
+  // Operações
+  if (e.key === '+') {
+    handleOperator('sum');
+  }
+  if (e.key === '-') {
+    handleOperator('subtraction');
+  }
+  if (e.key === '*' || e.key === 'x' || e.key === 'X') {
+    handleOperator('multiplication');
+  }
+  if (e.key === '/') {
+    e.preventDefault(); // Evita busca do navegador
+    handleOperator('division');
+  }
+  
+  // Resultado
+  if (e.key === 'Enter' || e.key === '=') {
+    handleEquals();
+  }
+  
+  // Limpar
+  if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+    clearAll();
+  }
+  
+  // Backspace (apagar último dígito)
+  if (e.key === 'Backspace') {
+    if (displayValue.length > 1) {
+      displayValue = displayValue.slice(0, -1);
+    } else {
+      displayValue = '0';
+    }
+    show();
+  }
+});

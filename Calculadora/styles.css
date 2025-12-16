@@ -6,6 +6,12 @@
     --light-gray: #E6E8E6;
 }
 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
 body {
     background-color: var(--black);
     display: flex;
@@ -28,6 +34,7 @@ button {
     background-color: var(--light-gray);
     font-weight: bolder;
     box-shadow: 2px 2px 0 #373799ff;
+    transition: all 0.2s ease;
 }
 
 button.clear {
@@ -38,8 +45,22 @@ button.operations {
     background-color: var(--blue);
 }
 
-button:hover {
-    background-color: #E6E8E6DD;
+button.clear:hover {
+  background-color: var(--yellow);
+  filter: brightness(1.1);
+}
+
+button.operations:hover {
+  background-color: var(--blue);
+  filter: brightness(1.2);
+}
+
+button.numbers:hover {
+  filter: brightness(0.95);
+}
+
+button:active {
+  transform: scale(0.95);
 }
 
 #calc {
@@ -55,11 +76,12 @@ button:hover {
     margin-bottom: 20px;
     border-radius: 10px;
     padding: 20px;
-    font-size: 4em;
+    font-size: clamp(2rem, 5vw, 4rem);
     display: flex;
     align-items: center;
     justify-content: end;
-    max-width: 310px;
+    width: 100%;
+    max-width: 350px;
     overflow: hidden;
 }
 
